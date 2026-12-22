@@ -36,10 +36,13 @@ function matchFor(event: Stripe.Event): { column: string; value: string } | null
  * (stripe_session_id, registration_code, payment_status, charged_cents),
  * so the UPDATE below does not need to know which table it is writing to.
  */
-function tableFor(event: Stripe.Event): "registrations" | "mhapuja_registrations" {
+function tableFor(
+  event: Stripe.Event,
+): "registrations" | "mhapuja_registrations" | "bratabandha_registrations" {
   const object = event.data.object as unknown as Record<string, unknown>;
   const metadata = (object.metadata ?? {}) as Record<string, string>;
   if (metadata.event === "mhapuja") return "mhapuja_registrations";
+  if (metadata.event === "bratabandha") return "bratabandha_registrations";
   return "registrations";
 }
 

@@ -14,6 +14,7 @@
 export const EVENT_REGISTRATIONS = {
   mhapuja: { table: "mhapuja_registrations", registerPath: "/register/mhapuja" },
   indrajatra: { table: "registrations", registerPath: "/register/indrajatra" },
+  bratabandha: { table: "bratabandha_registrations", registerPath: "/register/bratabandha" },
 } as const;
 
 export type RegistrationSlug = keyof typeof EVENT_REGISTRATIONS;
