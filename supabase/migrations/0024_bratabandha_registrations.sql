@@ -71,6 +71,7 @@ as $$
 declare
   code   text  := payload->>'registration_code';
   people jsonb := payload->'participants';
+  clean  jsonb;
   ihi_c  int;
   ket_c  int;
 begin
@@ -90,16 +91,22 @@ begin
      or jsonb_array_length(people) not between 1 and 2
      or exists (
        select 1 from jsonb_array_elements(people) p
-       where length(btrim(coalesce(p->>'name', ''))) not between 2 and 100
+       where jsonb_typeof(p) <> 'object'
+          or jsonb_typeof(p->'name') is distinct from 'string'
+          or jsonb_typeof(p->'ceremony') is distinct from 'string'
+          or length(btrim(p->>'name')) not between 2 and 100
           or coalesce(p->>'ceremony', '') not in ('ihi', 'ketaa')
      ) then
     raise exception 'invalid participants' using errcode = 'check_violation';
   end if;
 
-  -- Counts are derived here, never taken from the payload.
-  select count(*) filter (where p->>'ceremony' = 'ihi'),
+  -- Stored JSON is rebuilt from the checked fields, never the caller's own
+  -- object, so the admin page only ever reads {name: string, ceremony}.
+  -- Counts are derived here too, never taken from the payload.
+  select jsonb_agg(jsonb_build_object('name', btrim(p->>'name'), 'ceremony', p->>'ceremony')),
+         count(*) filter (where p->>'ceremony' = 'ihi'),
          count(*) filter (where p->>'ceremony' = 'ketaa')
-    into ihi_c, ket_c
+    into clean, ihi_c, ket_c
     from jsonb_array_elements(people) p;
 
   if coalesce(payload->>'payment_status', 'pending') <> 'pending' then
@@ -117,7 +124,7 @@ begin
     btrim(payload->>'full_name'),
     payload->>'phone',
     lower(btrim(payload->>'email')),
-    people,
+    clean,
     ihi_c,
     ket_c,
     coalesce(nullif(payload->>'guest_count', '')::int, 0),
