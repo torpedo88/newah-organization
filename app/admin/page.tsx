@@ -15,6 +15,7 @@ import { toDollars } from "@/lib/payments/fees";
 import { formatDate, formatDateTime } from "@/lib/constants/time";
 import { logIn, logOut } from "./actions";
 import MhaPujaRegistrations from "./mhapuja-registrations";
+import BratabandhaRegistrations from "./bratabandha-registrations";
 import RegistrationTotals from "@/components/admin/registration-totals";
 import {
   EVENT_REGISTRATIONS,
@@ -70,6 +71,7 @@ const PANEL_CLASS =
 const FALLBACK_LABELS: Record<RegistrationSlug, string> = {
   mhapuja: "Mha Puja",
   indrajatra: "Indra Jatra",
+  bratabandha: "Ihi & Ketaa Pooja",
 };
 
 function Panel({ children }: { children: React.ReactNode }) {
@@ -243,6 +245,15 @@ export default async function AdminPage(props: {
             This event has no registration form yet, so there are no registrations to show.
           </p>
         </Panel>
+      </Shell>
+    );
+  }
+
+  if (event === "bratabandha") {
+    return (
+      <Shell>
+        {header}
+        <BratabandhaRegistrations supabase={supabase} panelClassName={PANEL_CLASS} />
       </Shell>
     );
   }
